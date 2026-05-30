@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RaiseTrack AI – Moderatör Paneli</title>
+    <meta name="description" content="RaiseTrack AI anonim söz hakkı yönetim sistemi moderatör paneli. Metadata-only, kamera görüntüsü yok." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/dashboard/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+
+      <!-- ── Top bar ──────────────────────────────────────────────── -->
+      <header class="topbar" role="banner">
+        <div class="topbar-brand">
+          <h1>RaiseTrack AI / SözSıra AI</h1>
+          <p class="subtitle">Anonim söz hakkı yönetim paneli</p>
+        </div>
+        <div class="topbar-meta">
+          <span class="badge">v1.0.0-rc2</span>
+          <span class="badge">Metadata-only</span>
+          <span class="badge">Yüz tanıma yok</span>
+          <span class="badge">Kişi kimliği yok</span>
+          <span id="ws-badge" class="badge badge--ws" title="Canlı bağlantı durumu">Bağlantı</span>
+          <span id="health-badge" class="badge" data-state="loading" title="Sistem durumu">–</span>
+          <button id="btn-toggle-theme" class="btn btn--secondary btn--sm" type="button">
+            Koyu Tema
+          </button>
+        </div>
+      </header>
+
+      <!-- ── System status bar ────────────────────────────────────── -->
+      <section id="status-bar" class="status-bar" aria-label="Sistem Durumu">
+        <div class="status-card" id="card-health">
+          <div>
+            <div class="status-card__label">Sistem</div>
+            <div class="status-card__value" id="val-health">–</div>
+          </div>
+        </div>
+        <div class="status-card" id="card-camera">
+          <div>
+            <div class="status-card__label">Kamera</div>
+            <div class="status-card__value" id="val-camera">–</div>
+          </div>
+        </div>
+        <div class="status-card" id="card-loop">
+          <div>
+            <div class="status-card__label">Canlı Döngü</div>
+            <div class="status-card__value" id="val-loop">–</div>
+          </div>
+        </div>
+        <div class="status-card" id="card-queue-count">
+          <div>
+            <div class="status-card__label">Söz Sırası</div>
+            <div class="status-card__value" id="val-queue-count">–</div>
+          </div>
+        </div>
+        <div class="status-card" id="card-zones-count">
+          <div>
+            <div class="status-card__label">Kalibrasyon</div>
+            <div class="status-card__value" id="val-zones-count">–</div>
+          </div>
+        </div>
+        <div class="status-card" id="card-detection">
+          <div>
+            <div class="status-card__label">Yetki</div>
+            <div class="status-card__value" id="val-detection">–</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Controls Bar ─────────────────────────────────────────── -->
+      <section class="controls-bar" aria-label="Kontroller">
+        <button id="btn-refresh" class="btn btn--secondary" type="button">
+          Yenile
+        </button>
+        <button id="btn-mock-demo" class="btn btn--primary" type="button">
+          Demo Çalıştır (seat-a1)
+        </button>
+        <button id="btn-reset" class="btn btn--danger" type="button">
+          Durumu Sıfırla
+        </button>
+        <div class="controls-bar__spacer"></div>
+        <span id="last-update" class="last-update">–</span>
+      </section>
+
+      <div class="main-layout">
+        
+        <!-- Sol Geniş Alan: Canlı Önizleme, Canlı Hizalama, Kamera Performansı -->
+        <div class="layout-left">
+          
+          <!-- Canlı Önizleme Kartı (Primary) -->
+          <section class="panel panel--preview preview-viewer" aria-label="Yerel Önizleme Görüntüleyicisi">
+            <div class="panel__header">
+              <h2 class="panel__title">Canlı Önizleme</h2>
+              <span class="badge badge--privacy">Yerel önizleme · kayıt yok</span>
+            </div>
+            
+            <div class="panel-body">
+              <!-- Oturum kontrolleri satırı 1: Oluştur / Başlat / Durdur -->
+              <div class="preview-viewer__controls">
+                <button id="btn-create-session" class="btn btn--secondary btn--sm" type="button">
+                  Önizleme Oturumu Oluştur
+                </button>
+                <button id="btn-start-preview" class="btn btn--primary btn--sm" type="button" disabled>
+                  Önizlemeyi Başlat
+                </button>
+                <button id="btn-stop-preview" class="btn btn--secondary btn--sm" type="button" disabled>
+                  Önizlemeyi Durdur
+                </button>
+              </div>
+
+              <!-- Oturum kontrolleri satırı 2: Yenile / İptal Et / Kalan Süre -->
+              <div class="preview-viewer__controls preview-viewer__controls--lifecycle">
+                <button id="btn-refresh-session" class="btn btn--secondary btn--sm" type="button" disabled>
+                  Oturumu Yenile
+                </button>
+                <button id="btn-revoke-session" class="btn btn--danger btn--sm" type="button" disabled>
+                  Oturumu İptal Et
+                </button>
+                <span id="preview-ttl-badge" class="preview-viewer__ttl-badge" aria-live="polite" aria-atomic="true"></span>
+                <span id="preview-session-status" class="preview-viewer__session-status">
+                  Oturum yok
+                </span>
+              </div>
+
+              <!-- Canlı görüntü alanı (başlangıçta gizli) -->
+              <div id="preview-viewer-container" style="display:none;">
+                <div class="preview-stage" aria-label="Canlı önizleme ve güvenli overlay">
+                  <img
+                    id="preview-live-img"
+                    src=""
+                    alt="Yerel MJPEG Önizleme — sadece kalibrasyon içindir"
+                    class="preview-viewer__img"
+                  />
+                  <canvas id="preview-overlay-canvas" aria-hidden="true">Canlı Önizleme Üst Katmanı</canvas>
+                </div>
+                
+                <div class="preview-overlay-status" aria-label="Overlay Durumu">
+                  <div><span>Overlay:</span> <strong id="overlay-status">Önizleme kapalı (Overlay Verisi Yok)</strong></div>
+                  <div><span>El:</span> <strong id="overlay-detection-status">Algılanmadı</strong></div>
+                  <div><span>Zone:</span> <strong id="overlay-zone">Zone dışında</strong></div>
+                  <div><span>Mapping:</span> <strong id="overlay-mapping">Identity</strong></div>
+                  <div><span>Güven:</span> <strong id="overlay-confidence">%0</strong></div>
+                  <div><span>Queue:</span> <strong id="overlay-queue">Sıra boş</strong></div>
+                </div>
+                
+                <div class="preview-overlay-legend" aria-label="Overlay Göstergeleri">
+                  <span><i class="preview-overlay-legend__swatch preview-overlay-legend__swatch--box"></i>El Kutusu</span>
+                  <span><i class="preview-overlay-legend__swatch preview-overlay-legend__swatch--center"></i>Merkez Noktası</span>
+                  <span><i class="preview-overlay-legend__swatch preview-overlay-legend__swatch--zone"></i>Zone Alanı</span>
+                </div>
+                
+                <p class="preview-viewer__img-caption">
+                  Canlı yerel önizleme · Kayıt alınmaz · Yüz tanıma yok · Kişi kimliği yok
+                </p>
+              </div>
+
+              <!-- Overlay Kontrolleri -->
+              <div class="alignment-tools" aria-label="Overlay Hizalama Kontrolleri">
+                <div class="alignment-tools__toggles">
+                  <label><input id="overlay-toggle-hand-box" type="checkbox" checked /> El kutusu göster</label>
+                  <label><input id="overlay-toggle-center-point" type="checkbox" checked /> Merkez noktası göster</label>
+                  <label><input id="overlay-toggle-zones" type="checkbox" checked /> Zone alanlarını göster</label>
+                  <label><input id="overlay-toggle-zone-label" type="checkbox" checked /> Zone label göster</label>
+                  <label><input id="overlay-toggle-mapping-line" type="checkbox" checked /> Mapping çizgisini göster</label>
+                  <label><input id="overlay-toggle-debug-metadata" type="checkbox" /> Debug metadatasını göster</label>
+                </div>
+                
+                <div class="alignment-tools__demo">
+                  <button id="btn-copy-alignment-metadata" class="btn btn--secondary btn--sm" type="button">Hizalama metadatasını kopyala</button>
+                  <button id="btn-clear-overlay" class="btn btn--secondary btn--sm" type="button">Overlay'i Temizle</button>
+                  
+                  <label class="toggle-pill-label">
+                    <input id="overlay-pin-data" type="checkbox" />
+                    Son veriyi sabitle
+                  </label>
+                  <label class="toggle-pill-label">
+                    <input id="overlay-force-warn" type="checkbox" />
+                    Zone dışı uyarısını göster
+                  </label>
+                  <label class="toggle-pill-label">
+                    <input id="overlay-debug-mode" type="checkbox" />
+                    Debug metadatası genişletilmiş
+                  </label>
+                </div>
+              </div>
+
+              <!-- Uyarı -->
+              <div class="preview-viewer__warning">
+                <p>
+                  Görüntü kaydedilmez. Sistem yalnızca anonim olay verisi kullanır. Yüz tanıma veya kişi kimliği yoktur.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Canlı Hizalama Kartı (Secondary) -->
+          <section id="alignment-card" class="panel alignment-panel" aria-label="Canlı Hizalama">
+            <div class="panel__header">
+              <h2 class="panel__title">Canlı Hizalama Paneli</h2>
+              <span id="alignment-copy-status" class="badge">metadata-only</span>
+            </div>
+            <div class="panel-body">
+              <dl class="alignment-panel__grid">
+                <div><dt>Preview boyutu</dt><dd id="alignment-preview-size">–</dd></div>
+                <div><dt>Kaynak frame boyutu</dt><dd id="alignment-source-size">–</dd></div>
+                <div><dt>Zone space</dt><dd id="alignment-zone-space">–</dd></div>
+                <div><dt>Calib space</dt><dd id="alignment-calibration-target">–</dd></div>
+                <div><dt>Mapping method</dt><dd id="alignment-mapping-method">–</dd></div>
+                <div><dt>Coordinate mismatch</dt><dd id="alignment-coordinate-mismatch">Yok</dd></div>
+                <div><dt>Son el merkezi</dt><dd id="alignment-original-center">–</dd></div>
+                <div><dt>Son mapped center</dt><dd id="alignment-mapped-center">–</dd></div>
+                <div><dt>Zone hit</dt><dd id="alignment-zone-hit">Yok</dd></div>
+                <div><dt>Zone id</dt><dd id="alignment-zone-id">–</dd></div>
+                <div><dt>Confidence</dt><dd id="alignment-confidence">–</dd></div>
+              </dl>
+              <pre id="alignment-debug-metadata" class="alignment-panel__debug" hidden>{}</pre>
+            </div>
+          </section>
+
+          <!-- Kamera Performansı Kartı (Secondary) -->
+          <section id="camera-performance-card" class="panel panel--performance" aria-label="Kamera Performansı">
+            <div class="panel__header">
+              <h2 class="panel__title">Kamera Performansı</h2>
+              <span class="badge">canlı</span>
+            </div>
+            <div class="panel-body" id="camera-performance-panel">
+              <div class="performance-grid">
+                <div class="performance-item">Kaynak: <strong id="perf-source">Yükleniyor...</strong></div>
+                <div class="performance-item">Backend: <strong id="perf-backend">Yükleniyor...</strong></div>
+                <div class="performance-item">İstenen Çözünürlük: <strong id="perf-req-res">Yükleniyor...</strong></div>
+                <div class="performance-item">Gerçek Çözünürlük: <strong id="perf-act-res">Yükleniyor...</strong></div>
+                <div class="performance-item">İstenen FPS: <strong id="perf-req-fps">Yükleniyor...</strong></div>
+                <div class="performance-item">Gerçek FPS: <strong id="perf-act-fps">Yükleniyor...</strong></div>
+                <div class="performance-item">Önizleme FPS: <strong id="perf-preview-fps">Yükleniyor...</strong></div>
+                <div class="performance-item">Döngü Aralığı: <strong id="perf-loop-interval">Yükleniyor...</strong></div>
+                <div class="performance-item">Akıcılık Modu: <strong id="perf-fluidity-mode">Yükleniyor...</strong></div>
+                <div class="performance-item">Continuity Camera: <strong id="perf-continuity">Yükleniyor...</strong></div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Sağ Alan: Söz Sırası, Demo Kontrolleri, Güvenlik ve Yetki, Algılama Modu, Saha Pilot Kararı -->
+        <div class="layout-right">
+          
+          <!-- Söz Sırası (Primary) -->
+          <section class="panel panel--queue" aria-label="Canlı Sıra">
+            <header class="panel__header">
+              <h2 class="panel__title">Canlı Söz Sırası <span class="count-badge" id="queue-count-badge">0</span></h2>
+            </header>
+            <div id="queue-list" class="queue-list" role="list">
+              <div class="empty-state">Sıra boş</div>
+            </div>
+          </section>
+
+          <!-- Demo Kontrolleri (Primary) -->
+          <section class="panel panel--demo-controls" aria-label="Canlı Demo Akışı">
+            <header class="panel__header">
+              <h2 class="panel__title">Canlı Demo Kontrolleri</h2>
+            </header>
+            <div class="panel-body flex-column">
+              
+              <!-- Algılama Döngüsü -->
+              <div class="control-section">
+                <h3 class="control-subtitle">Algılama Döngüsü</h3>
+                <div class="control-row">
+                  <label class="field">
+                    <span>Motor</span>
+                    <select id="loop-adapter">
+                      <option value="fake">fake</option>
+                      <option value="mediapipe" selected>mediapipe</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Aralık (ms)</span>
+                    <input id="loop-interval" type="number" min="100" step="50" value="1000" style="width: 70px;" />
+                  </label>
+                </div>
+                <div class="control-actions">
+                  <button id="btn-loop-start" class="btn btn--secondary btn--sm" type="button">Başlat</button>
+                  <button id="btn-loop-stop" class="btn btn--secondary btn--sm" type="button">Durdur</button>
+                  <button id="btn-loop-tick" class="btn btn--primary btn--sm" type="button">Tek Adım</button>
+                </div>
+                <span id="loop-status-line" class="last-update">Canlı döngü beklemede</span>
+              </div>
+
+              <!-- Canlı Kamera Kaynağı -->
+              <div class="control-section border-top">
+                <h3 class="control-subtitle">Canlı Kamera Kaynağı</h3>
+                <div class="control-grid-fields">
+                  <label class="field">
+                    <span>Kaynak</span>
+                    <input id="camera-source" type="text" value="0" />
+                  </label>
+                  <label class="field">
+                    <span>Genişlik</span>
+                    <input id="camera-width" type="number" placeholder="1280" />
+                  </label>
+                  <label class="field">
+                    <span>Yükseklik</span>
+                    <input id="camera-height" type="number" placeholder="720" />
+                  </label>
+                  <label class="field">
+                    <span>Kamera FPS</span>
+                    <input id="camera-fps" type="number" placeholder="30" />
+                  </label>
+                  <label class="field">
+                    <span>Önizleme FPS</span>
+                    <select id="preview-fps">
+                      <option value="5" selected>5 FPS</option>
+                      <option value="15">15 FPS</option>
+                      <option value="30">30 FPS</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Akıcılık Modu</span>
+                    <select id="fluidity-mode">
+                      <option value="balanced" selected>Dengeli (1000ms)</option>
+                      <option value="fluent">Akıcı (333ms)</option>
+                      <option value="fast">Hızlı (250ms)</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="control-actions">
+                  <button id="btn-camera-configure" class="btn btn--secondary btn--sm" type="button">Ayarları Uygula</button>
+                  <button id="btn-camera-start" class="btn btn--secondary btn--sm" type="button">Kamerayı Başlat</button>
+                  <button id="btn-camera-stop" class="btn btn--secondary btn--sm" type="button">Durdur</button>
+                  <button id="btn-live-loop-start" class="btn btn--primary btn--sm" type="button">Döngüyü Başlat</button>
+                  <button id="btn-live-loop-stop" class="btn btn--secondary btn--sm" type="button">Durdur</button>
+                  <button id="btn-demo-reset" class="btn btn--danger btn--sm" type="button">Sıfırla</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Güvenlik ve Yetki (Secondary) -->
+          <section id="security-auth-panel" class="panel panel--security" aria-label="Güvenlik ve Yetki">
+            <header class="panel__header">
+              <h2 class="panel__title">Güvenlik ve Yetki</h2>
+              <span id="badge-dashboard-auth" class="badge">Erişim Durumu</span>
+            </header>
+            <div class="panel-body flex-column">
+              
+              <!-- Dashboard Erişim Durumu -->
+              <div id="dashboard-auth-panel" class="control-section">
+                <h3 class="control-subtitle">Dashboard Erişim Durumu</h3>
+                <div class="metrics-grid">
+                  <div>Yetkilendirme (Auth): <strong id="db-auth-enabled">Yükleniyor...</strong></div>
+                  <div>Sadece Yerel (Local): <strong id="db-auth-local-only">Yükleniyor...</strong></div>
+                  <div>Token Gerekli: <strong id="db-auth-token-required">Yükleniyor...</strong></div>
+                  <div>Erişim İzni: <strong id="db-auth-allowed">Bilinmiyor</strong></div>
+                  <div style="grid-column: span 2;">Son Doğrulama: <strong id="db-auth-status">Doğrulanmadı</strong></div>
+                </div>
+                <div class="control-input-group">
+                  <label class="field full-width">
+                    <span>Dashboard Token:</span>
+                    <input id="dashboard-token-input" type="password" placeholder="Token giriniz..." />
+                  </label>
+                  <button id="btn-verify-dashboard" class="btn btn--primary btn--sm self-end" type="button">Erişimi Doğrula</button>
+                </div>
+              </div>
+
+              <!-- Görüntü Önizleme Yetkisi -->
+              <div class="preview-policy control-section border-top">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <h3 class="control-subtitle">Görüntü Önizleme Yetkisi</h3>
+                  <span id="badge-preview-mode" class="badge" style="font-size: 10px;">🔒 yalnızca metadata</span>
+                </div>
+                <div class="metrics-grid">
+                  <div>Önizleme: <strong id="preview-global-status">Yükleniyor...</strong></div>
+                  <div>Local-only: <strong id="preview-local-only">Yükleniyor...</strong></div>
+                  <div>Token Gerekli: <strong id="preview-require-token">Yükleniyor...</strong></div>
+                  <div>Onay Gerekli: <strong id="preview-operator-consent-required">Yükleniyor...</strong></div>
+                  <div>Snapshot: <strong style="color: var(--clr-danger);">Kapalı</strong></div>
+                  <div>Akış: <strong id="preview-stream-allowed" style="color: var(--clr-danger);">Kapalı</strong></div>
+                  <div>Kayıt: <strong style="color: var(--clr-danger);">Kapalı</strong></div>
+                  <div>MJPEG Backend: <strong id="preview-mjpeg-backend">Yükleniyor...</strong></div>
+                  <div style="grid-column: span 2; border-top: 1px solid var(--clr-border); padding-top: 4px;">
+                    Handshake: <strong id="handshake-result-status">Henüz test edilmedi</strong>
+                  </div>
+                </div>
+                <div id="handshake-reason" class="handshake-reason-line">–</div>
+                <div class="control-input-group">
+                  <label class="field full-width">
+                    <span>Önizleme Token:</span>
+                    <input id="preview-token-input" type="password" placeholder="Token giriniz..." />
+                  </label>
+                  <div class="consent-row">
+                    <label class="field cursor-pointer">
+                      <input id="preview-consent-checkbox" type="checkbox" />
+                      <span>Operatör Onayı</span>
+                    </label>
+                    <button id="btn-test-handshake" class="btn btn--secondary btn--sm" type="button">Önizleme Yetkisini Test Et</button>
+                  </div>
+                  <div class="warning-box-sm">
+                    ⚠️ Bu test görüntü göstermez. Sadece önizleme yetki kapısını kontrol eder.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Kalibrasyon Durumu (Tertiary) -->
+          <section class="calibration-status" aria-label="Kalibrasyon Durumu">
+            <div class="panel__header">
+              <h2 class="panel__title">Kalibrasyon Durumu</h2>
+              <span class="badge">metadata-only</span>
+            </div>
+            <div class="panel-body">
+              <ul class="calibration-status__list">
+                <li><span>Kalibrasyon:</span> <strong id="calibration-loaded">Yükleniyor...</strong></li>
+                <li><span>Nokta sayısı:</span> <strong id="calibration-point-count">–</strong></li>
+                <li><span>Homografi:</span> <strong id="calibration-homography">Kapalı</strong></li>
+                <li><span>Homografi hazır:</span> <strong id="calibration-homography-ready">Hayır</strong></li>
+                <li><span>Pipeline Mapping:</span> <strong id="calibration-pipeline-mapping">Identity</strong></li>
+                <li><span>Son Mapping Method:</span> <strong id="calibration-last-mapping-method">–</strong></li>
+                <li><span>Method:</span> <strong id="calibration-method">–</strong></li>
+                <li><span>Ortalama hata:</span> <strong id="calibration-error-mean">–</strong></li>
+                <li><span>Maksimum hata:</span> <strong id="calibration-error-max">–</strong></li>
+                <li><span>Gizlilik:</span> <strong id="calibration-privacy">metadata-only</strong></li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Algılama Modu (Tertiary) -->
+          <section class="detection-mode-card" aria-label="Algılama Modu">
+            <div class="panel__header">
+              <h2 class="panel__title">Algılama Modu</h2>
+              <span class="badge badge--success">aktif</span>
+            </div>
+            <div class="panel-body flex-column gap-8">
+              <ul class="detection-mode-card__list">
+                <li><span>Aktif Algılama Modu:</span> <strong id="det-active-mode">near_hand_mode</strong></li>
+                <li><span>Geniş Salon Önerisi:</span> <strong id="det-recommended-mode" class="text-primary">far_raised_hand_mode</strong></li>
+                <li><span>Gizlilik Modu:</span> <strong id="det-privacy-mode">metadata-only</strong></li>
+              </ul>
+              
+              <div class="detection-mode-card__warning" id="det-mode-warning-box">
+                <strong>💡 Algılama Modu Analizi:</strong>
+                <p id="det-mode-reason">Ölçek analizi yapabilmek için girdiler bekleniyor...</p>
+                <div id="det-mode-warnings-list"></div>
+              </div>
+              
+              <div class="detection-mode-card__privacy-notice">
+                🔒 yüz tanıma, kişi kimliği takibi veya re-identification yapılmaz.
+              </div>
+            </div>
+          </section>
+
+          <!-- Saha Pilot Kararı (Tertiary) -->
+          <section id="field-pilot-panel" class="panel field-pilot-panel" aria-label="Saha Pilot Kararı">
+            <div class="panel__header">
+              <h2 class="panel__title">Saha Pilot Kararı</h2>
+              <span id="badge-field-pilot-decision" class="badge">Yükleniyor...</span>
+            </div>
+            <div class="panel-body flex-column gap-8">
+              <div class="metrics-grid">
+                <div>Karar: <strong id="fp-decision-level">–</strong></div>
+                <div>Skor: <strong id="fp-overall-score">–</strong></div>
+                <div>Mekân: <strong id="fp-venue-type">–</strong></div>
+                <div>Akış: <strong id="fp-preview-fps">–</strong></div>
+                <div>Noktalar: <strong id="fp-test-points">–</strong></div>
+                <div>Gizlilik: <strong id="fp-privacy-confirmed">–</strong></div>
+                <div>Kayıt: <strong id="fp-no-recording-confirmed">–</strong></div>
+                <div>Kimlik: <strong id="fp-no-identity-tracking-confirmed">–</strong></div>
+              </div>
+              <div class="action-box-sm border-top">
+                <strong>Sonraki Aksiyon:</strong>
+                <p id="fp-next-action">–</p>
+              </div>
+              <div class="panel-actions-row">
+                <button id="btn-refresh-field-pilot" class="btn btn--secondary btn--sm" type="button">Yenile</button>
+                <button id="btn-show-field-pilot-summary" class="btn btn--primary btn--sm" type="button">Özet</button>
+              </div>
+              <pre id="field-pilot-summary-preview" class="demo-final__preview" aria-live="polite" style="max-height: 120px; display: none;"></pre>
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+
+      <!-- ── Alt Alan: Bölge Haritası, Demo Raporu, İşlem Günlüğü ── -->
+      <div class="layout-bottom">
+        
+        <!-- Bölge Haritası -->
+        <section class="panel panel--zones" aria-label="Bölge Haritası">
+          <header class="panel__header">
+            <h2 class="panel__title">Bölge Haritası</h2>
+          </header>
+          <div id="zone-grid" class="zone-grid" role="list">
+            <div class="empty-state">Yükleniyor…</div>
+          </div>
+        </section>
+
+        <!-- Demo Durumu ve Demo Raporu -->
+        <section class="panel demo-final" aria-label="Demo Durumu ve Demo Raporu">
+          <div class="panel__header">
+            <h2>Demo Durumu</h2>
+            <span class="badge">metadata-only</span>
+          </div>
+          <div class="panel-body flex-column">
+            <ul class="demo-final__list">
+              <li><span>Demo hazır:</span> <strong id="demo-ready">Yükleniyor...</strong></li>
+              <li><span>Queue count:</span> <strong id="demo-queue-count">–</strong></li>
+              <li><span>Kalibrasyon:</span> <strong id="demo-calibration-loaded">–</strong></li>
+              <li><span>Homografi hazır:</span> <strong id="demo-homography-ready">–</strong></li>
+              <li><span>Preview policy:</span> <strong id="demo-preview-policy">–</strong></li>
+              <li><span>Son güvenlik kontrolü:</span> <strong id="demo-security-check">–</strong></li>
+              <li><span>Raw endpoint politikası:</span> <strong id="demo-raw-policy">–</strong></li>
+            </ul>
+
+            <div class="demo-final__actions">
+              <button id="btn-demo-status-refresh" class="btn btn--secondary btn--sm" type="button">Demo Durumunu Yenile</button>
+              <button id="btn-demo-report-generate" class="btn btn--primary btn--sm" type="button">Demo Raporunu Oluştur</button>
+              <button id="btn-demo-report-markdown" class="btn btn--secondary btn--sm" type="button">Markdown Raporu Kopyala/Görüntüle</button>
+            </div>
+
+            <p class="demo-final__warning">
+              Rapor yalnızca anonim metadata içerir; görüntü, video, token veya kişi kimliği içermez.
+            </p>
+
+            <pre id="demo-report-preview" class="demo-final__preview" aria-live="polite">Henüz rapor üretilmedi.</pre>
+          </div>
+        </section>
+
+        <!-- İşlem Günlüğü -->
+        <section class="panel panel--log" aria-label="İşlem Günlüğü">
+          <header class="panel__header">
+            <h2 class="panel__title">İşlem Günlüğü</h2>
+            <button id="btn-clear-log" class="btn btn--ghost btn--sm" type="button">Temizle</button>
+          </header>
+          <ul id="event-log" class="event-log" role="log" aria-live="polite" aria-relevant="additions">
+            <li class="log-entry log-entry--system">Panel başlatıldı.</li>
+          </ul>
+        </section>
+
+      </div>
+
+      <section class="release-rc" aria-label="Release Candidate Bilgisi">
+        <strong>RaiseTrack AI v1.0.0-rc2</strong>
+        <span>Metadata-only demo mode</span>
+        <span>Yüz tanıma yok</span>
+        <span>Kişi kimliği yok</span>
+      </section>
+
+    </div><!-- /.shell -->
+
+    <script src="/dashboard/app.js"></script>
+  </body>
+</html>

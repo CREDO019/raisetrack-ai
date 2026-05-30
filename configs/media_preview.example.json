@@ -1,0 +1,10 @@
+{
+  "media_preview_enabled": false,
+  "media_preview_local_only": true,
+  "media_preview_require_token": true,
+  "media_preview_allow_snapshot": false,
+  "media_preview_allow_stream": false,
+  "media_preview_allow_recording": false,
+  "intended_use": "local_calibration_only",
+  "production_allowed": false
+}

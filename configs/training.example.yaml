@@ -1,0 +1,36 @@
+# RaiseTrack AI – YOLO Training Config Scaffold
+#
+# This is a planning scaffold only.
+# Do not run YOLO training in Evre 7D.0.
+
+project_name: raisetrack-handraise
+dataset_config: configs/dataset.example.yaml
+model_family: yolo
+candidate_models:
+  - yolov8n
+  - yolov8s
+  - yolo11n
+  - yolo11s
+default_model: yolo11n
+epochs: 50
+imgsz: 640
+batch: 8
+device: auto
+seed: 42
+output_dir: runs/train
+experiment_name: handraise-pilot-v0
+classes:
+  - person
+  - raised_hand
+  - ambiguous
+metrics:
+  - precision
+  - recall
+  - mAP50
+  - mAP50-95
+  - false_request_per_hour
+  - latency_ms
+privacy:
+  no_face_recognition: true
+  no_identity_tracking: true
+  no_raw_video_commit: true

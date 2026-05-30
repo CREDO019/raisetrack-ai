@@ -1,0 +1,42 @@
+{
+  "camera_id": "live-cam-001",
+  "coordinate_space": {
+    "height": 1080,
+    "type": "image_pixel",
+    "width": 1920
+  },
+  "venue_id": "live-test-room",
+  "venue_name": "Live Test Room",
+  "zones": [
+    {
+      "label": "Live Test Zone",
+      "metadata": {
+        "created_at": "2026-05-30T00:51:48.718836+00:00",
+        "note": "wide_demo_zone_not_final_seating_map",
+        "privacy_mode": "metadata_only_no_frame_storage",
+        "purpose": "live_test_calibration",
+        "recommended_camera": "iphone_continuity_or_webcam"
+      },
+      "polygon": [
+        [
+          550,
+          120
+        ],
+        [
+          1780,
+          120
+        ],
+        [
+          1780,
+          820
+        ],
+        [
+          550,
+          820
+        ]
+      ],
+      "type": "seat",
+      "zone_id": "live-test-zone"
+    }
+  ]
+}

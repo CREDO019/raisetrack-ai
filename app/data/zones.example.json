@@ -1,0 +1,59 @@
+{
+  "venue_id": "demo-room-001",
+  "venue_name": "Demo Room",
+  "camera_id": "cam-001",
+  "coordinate_space": {
+    "type": "image_pixel",
+    "width": 1280,
+    "height": 720
+  },
+  "zones": [
+    {
+      "zone_id": "seat-a1",
+      "label": "A1",
+      "type": "seat",
+      "polygon": [[100, 100], [220, 100], [220, 220], [100, 220]],
+      "metadata": {
+        "row": "A",
+        "seat_number": 1
+      }
+    },
+    {
+      "zone_id": "seat-a2",
+      "label": "A2",
+      "type": "seat",
+      "polygon": [[240, 100], [360, 100], [360, 220], [240, 220]],
+      "metadata": {
+        "row": "A",
+        "seat_number": 2
+      }
+    },
+    {
+      "zone_id": "row-a",
+      "label": "Row A",
+      "type": "row",
+      "polygon": [[80, 80], [390, 80], [390, 250], [80, 250]],
+      "metadata": {
+        "row": "A"
+      }
+    },
+    {
+      "zone_id": "aisle-main",
+      "label": "Main Aisle",
+      "type": "aisle",
+      "polygon": [[400, 60], [470, 60], [470, 300], [400, 300]],
+      "metadata": {
+        "section": "center"
+      }
+    },
+    {
+      "zone_id": "ignore-stage",
+      "label": "Stage Area",
+      "type": "ignore",
+      "polygon": [[0, 0], [1279, 0], [1279, 70], [0, 70]],
+      "metadata": {
+        "reason": "non-participant-area"
+      }
+    }
+  ]
+}

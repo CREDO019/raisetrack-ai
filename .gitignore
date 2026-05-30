@@ -1,0 +1,39 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+
+# Runtime data
+app/data/app.db
+*.sqlite
+*.sqlite3
+
+# Training outputs and model artifacts
+/runs/
+/wandb/
+/mlruns/
+/models/
+*.pt
+*.onnx
+*.engine
+*.tflite
+
+# Raw media and private dataset material
+*.mp4
+*.mov
+*.avi
+data/raw/**/*
+data/annotated/images/**/*
+data/yolo/images/**/*
+!data/**/.gitkeep
+
+# Local configuration
+.env
+local.*
+
+# Release and local generated reports
+/release/
+/reports/

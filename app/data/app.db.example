@@ -1,0 +1,13 @@
+SQLite metadata database example.
+
+The runtime database is created automatically at app/data/app.db and is ignored by git.
+The schema is owned by app/services/storage_service.py and currently contains only
+anonymous event metadata:
+
+- event_id
+- zone_id
+- event_type
+- observed_at
+- raise_count
+- source
+- created_at

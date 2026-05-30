@@ -1,0 +1,44 @@
+{
+  "project_name": "RaiseTrack AI / SözSıra AI",
+  "version": "v1.0.0-rc2",
+  "release_type": "demo_mvp_release_candidate",
+  "created_at": "2026-05-30T05:00:00Z",
+  "python_target": "3.11",
+  "privacy_mode": "metadata_only_no_frame_storage",
+  "features": {
+    "turkish_dashboard": true,
+    "metadata_only_queue": true,
+    "mediapipe_hand_detection": true,
+    "live_demo_zone": true,
+    "preview_session_ticket": true,
+    "homography_mapping": true,
+    "demo_report_export": true,
+    "web_preview_overlay": true,
+    "hand_bounding_box_overlay": true,
+    "guided_alignment_panel": true,
+    "dashboard_auth": true,
+    "control_endpoint_protection": true,
+    "operator_roles_lite": true
+  },
+  "explicitly_excluded": [
+    "face_recognition",
+    "identity_tracking",
+    "re_identification",
+    "raw_frame_endpoint",
+    "snapshot_endpoint",
+    "recording",
+    "yolo_training",
+    "yolo_inference",
+    "bytetrack",
+    "multi_camera",
+    "production_deploy"
+  ],
+  "required_checks": [
+    "pytest",
+    "check_preview_policy",
+    "final_project_audit",
+    "final_demo_checklist",
+    "check_dashboard_auth",
+    "release_candidate_check"
+  ]
+}

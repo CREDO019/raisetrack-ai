@@ -1,0 +1,15 @@
+{
+  "package_version": "pilot-package-v0.1",
+  "source": "data/annotated",
+  "output": "data/yolo",
+  "dataset_config": "configs/dataset.example.yaml",
+  "training_config": "configs/training.example.yaml",
+  "intake_manifest": "data/intake_manifest.json",
+  "dataset_manifest": "data/dataset_manifest.json",
+  "report_output": "reports/dataset/pilot_package_report.json",
+  "train": 0.7,
+  "val": 0.2,
+  "test": 0.1,
+  "privacy_required": true,
+  "allow_dummy": false
+}

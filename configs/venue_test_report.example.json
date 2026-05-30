@@ -1,0 +1,43 @@
+{
+  "report_version": "field-pilot-v0.1",
+  "venue_type": "classroom_or_small_hall",
+  "test_date": "2026-05-30",
+  "camera_device": "iPhone Continuity Camera / webcam:0",
+  "resolution": {
+    "width": 1280,
+    "height": 720
+  },
+  "target_fps": 30,
+  "measured_preview_fps": 25,
+  "lighting_condition": "good",
+  "privacy_confirmed": true,
+  "no_recording_confirmed": true,
+  "no_identity_tracking_confirmed": true,
+  "test_points": [
+    {
+      "label": "P1_near",
+      "distance_m": 1,
+      "person_height_px": 420,
+      "hand_size_px": 80,
+      "zone_hit": true,
+      "queue_hit": true
+    },
+    {
+      "label": "P2_mid",
+      "distance_m": 3,
+      "person_height_px": 220,
+      "hand_size_px": 35,
+      "zone_hit": true,
+      "queue_hit": true
+    },
+    {
+      "label": "P3_far",
+      "distance_m": 8,
+      "person_height_px": 90,
+      "hand_size_px": 18,
+      "zone_hit": false,
+      "queue_hit": false
+    }
+  ],
+  "notes": []
+}

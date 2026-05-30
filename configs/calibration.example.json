@@ -1,0 +1,44 @@
+{
+  "calibration_id": "demo-calibration-001",
+  "venue_id": "live-test-room",
+  "camera_id": "live-cam-001",
+  "coordinate_space": {
+    "type": "image_pixel",
+    "width": 1920,
+    "height": 1080
+  },
+  "target_space": {
+    "type": "stage_plane",
+    "width": 1920,
+    "height": 1080,
+    "unit": "pixel"
+  },
+  "points": [
+    {
+      "id": "p1",
+      "label": "Sol üst referans",
+      "image": [550, 120],
+      "target": [550, 120]
+    },
+    {
+      "id": "p2",
+      "label": "Sağ üst referans",
+      "image": [1780, 120],
+      "target": [1780, 120]
+    },
+    {
+      "id": "p3",
+      "label": "Sağ alt referans",
+      "image": [1780, 820],
+      "target": [1780, 820]
+    },
+    {
+      "id": "p4",
+      "label": "Sol alt referans",
+      "image": [550, 820],
+      "target": [550, 820]
+    }
+  ],
+  "privacy_mode": "metadata_only_no_frame_storage",
+  "purpose": "calibration_only_no_identity_tracking"
+}

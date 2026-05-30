@@ -1,0 +1,13 @@
+{
+  "venue_type": "classroom_or_small_hall",
+  "camera_source": 0,
+  "frame_width": 1280,
+  "frame_height": 720,
+  "target_fps": 30,
+  "test_distances_m": [1, 2, 3, 5, 8],
+  "success_thresholds": {
+    "min_hand_size_px_for_mediapipe": 30,
+    "min_person_height_px_for_pose": 100
+  },
+  "privacy_mode": "metadata_only_no_frame_storage"
+}

@@ -1,0 +1,38 @@
+# RaiseTrack AI – YOLO Dataset Configuration (Example)
+#
+# Bu dosya configs/dataset.yaml için örnek konfigürasyondur.
+# Evre 7B'de gerçek dataset hazırlandığında configs/dataset.yaml olarak kopyalanır.
+#
+# Kullanım (Evre 7B+):
+#   cp configs/dataset.example.yaml configs/dataset.yaml
+#   # path, train, val, test yollarını düzenle
+#   yolo train model=yolov8n.pt data=configs/dataset.yaml  # ileride
+#
+# Gizlilik: Bu config dosyası görüntü içermez, sadece yol ve sınıf bilgisi tutar.
+
+# Proje kökünden göreli veri seti kök yolu
+path: data/yolo
+
+# Train / Val / Test görüntü dizinleri
+train: images/train
+val: images/val
+test: images/test
+
+# Sınıf sayısı
+nc: 3
+
+# Sınıf isimleri (sıra önemli — YOLO class ID ile eşleşmeli)
+names:
+  0: person       # Oturan/ayakta kişi üst gövdesi (anonim, kimlik yok)
+  1: raised_hand  # El baş/omuz seviyesinin üzerinde, söz isteme
+  2: ambiguous    # Belirsiz hareket (saç, esneme, telefon, işaret)
+
+# Metadata (opsiyonel, Evre 7B'de güncellenecek)
+# version: "0.1.0-pilot"
+# created: "2026-05"
+# privacy: "metadata_only — no face recognition, no identity tracking"
+# license: "project-internal"
+# split:
+#   train_ratio: 0.70
+#   val_ratio:   0.20
+#   test_ratio:  0.10

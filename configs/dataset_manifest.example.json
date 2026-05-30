@@ -1,0 +1,35 @@
+{
+  "dataset_version": "pilot-v0.1",
+  "created_at": "2026-05-23T10:00:00Z",
+  "source_description": "Permission-based pilot dataset",
+  "privacy_reviewed": true,
+  "class_names": [
+    "person",
+    "raised_hand",
+    "ambiguous"
+  ],
+  "splits": {
+    "train": {
+      "images": 0,
+      "labels": 0
+    },
+    "val": {
+      "images": 0,
+      "labels": 0
+    },
+    "test": {
+      "images": 0,
+      "labels": 0
+    }
+  },
+  "image_count": 0,
+  "label_count": 0,
+  "bbox_count_by_class": {
+    "person": 0,
+    "raised_hand": 0,
+    "ambiguous": 0
+  },
+  "known_limitations": [],
+  "excluded_files": [],
+  "notes": []
+}
